@@ -702,15 +702,20 @@ bool A2dpCodecs::init() {
     }
 
     if(codec_index == BTAV_A2DP_CODEC_INDEX_SOURCE_LDAC) {
-      log::verbose("codec_index is BTAV_A2DP_CODEC_INDEX_SOURCE_LDAC");
-      uint8_t soc_add_on_features_len = 0;
-      const bt_device_soc_add_on_features_t* soc_add_on_features =
-        get_btm_client_interface().vendor.BTM_GetSocAddOnFeatures(&soc_add_on_features_len);
-      bool ldac_supported = BTM_SPLIT_A2DP_SOURCE_LDAC_SUPPORTED(soc_add_on_features->as_array);
-      log::verbose("ldac_supported is = {}", ldac_supported);
-      if(!ldac_supported) {
-        codec_priority = BTAV_A2DP_CODEC_PRIORITY_DISABLED;
-        log::info("LDAC not supported, updated priority to {}", codec_priority);
+      bool a2dp_offload_enabled =
+          osi_property_get_bool("ro.bluetooth.a2dp_offload.supported", false) &&
+          !osi_property_get_bool("persist.bluetooth.a2dp_offload.disabled", false);
+      if (a2dp_offload_enabled) {
+        log::verbose("codec_index is BTAV_A2DP_CODEC_INDEX_SOURCE_LDAC");
+        uint8_t soc_add_on_features_len = 0;
+        const bt_device_soc_add_on_features_t* soc_add_on_features =
+          get_btm_client_interface().vendor.BTM_GetSocAddOnFeatures(&soc_add_on_features_len);
+        bool ldac_supported = BTM_SPLIT_A2DP_SOURCE_LDAC_SUPPORTED(soc_add_on_features->as_array);
+        log::verbose("ldac_supported is = {}", ldac_supported);
+        if(!ldac_supported) {
+          codec_priority = BTAV_A2DP_CODEC_PRIORITY_DISABLED;
+          log::info("LDAC not supported, updated priority to {}", codec_priority);
+        }
       }
     }
 

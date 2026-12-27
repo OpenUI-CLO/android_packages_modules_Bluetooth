@@ -249,7 +249,7 @@ class A2dpCodecConfig {
             mA2dpSourceCodecPriorityAptx = value;
         }
 
-        if(mAdapterService.isSplitA2DPSourceAPTXHD()) {
+        if(!mAdapterService.isA2dpOffloadEnabled() || mAdapterService.isSplitA2DPSourceAPTXHD()) {
             try {
                 value =
                         SystemProperties.getInt(
@@ -266,7 +266,7 @@ class A2dpCodecConfig {
             mA2dpSourceCodecPriorityAptxHd = BluetoothCodecConfig.CODEC_PRIORITY_DISABLED;
         }
 
-        if(mAdapterService.isSplitA2DPSourceLDAC()) {
+        if(!mAdapterService.isA2dpOffloadEnabled() || mAdapterService.isSplitA2DPSourceLDAC()) {
             try {
                 value =
                         SystemProperties.getInt(
